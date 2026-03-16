@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+python-socketio
+sqlalchemy
+psycopg2-binary
+redis
+pydantic
+pydantic-settings
+python-dotenv
