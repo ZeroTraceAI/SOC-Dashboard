@@ -1,0 +1,789 @@
+[
+  {
+    "name": "DNS TUNNELING",
+    "id": "IR-PB-002",
+    "description": "infoblox.com/products/bloxone-threat-defense",
+    "severity": "CRITICAL",
+    "category": "Network",
+    "source": "Internal",
+    "mitre_techniques": [
+      "attack.mitre.org/techniques/T1572"
+    ],
+    "investigation_steps": [
+      {
+        "order": 1,
+        "action": "Confirm the Alert",
+        "description": "Pull raw DNS logs for the host \u2014 last 24\u201348 hrs. Look at the full picture, not just the triggering event.\nManually inspect subdomain strings. Are they long and random-looking? Copy a few and run through a base64 / base32 decoder. If they decode to readable text or binary data \u2014 confirmed.\nNote entropy. Shannon values above 3.5 are suspicious. Above 4.0 are almost certainly encoded payloads.\nCheck query rate and record types. Hundreds of TXT or NULL queries per minute to one domain is not normal behaviour for any application.\nRun the target domain through VirusTotal, Passive DNS, and your internal IOC feeds. Check registration date.",
+        "automated": false
+      },
+      {
+        "order": 2,
+        "action": "Profile the Host",
+        "description": "Identify owner and role \u2014 a developer box and a finance laptop carry different risk profiles for data exfiltration.\nPull EDR telemetry. Find the specific process generating DNS traffic \u2014 name, file path, signature status.\nSearch for known tunneling tools: iodine, dnscat2, DNSExfiltrator \u2014 file system and running process list.\nCheck for unexplained network interfaces (tun0, dns0). iodine creates a virtual interface when a tunnel is active.\nCheck open network connections from the tunneling process to the resolved IP of the suspicious domain.",
+        "automated": false
+      },
+      {
+        "order": 3,
+        "action": "Estimate What Moved",
+        "description": "Estimate data volume: (number of queries) \u00d7 (average subdomain length in bytes) gives a rough exfiltration size. Even a ballpark figure tells you if this is C2 beaconing or active theft.\nEstablish the timeline. When did it start? Has it been running for days or weeks?\nCross-reference DLP and proxy logs. Any unusual file access or web activity during the tunneling window?\nIf C2 confirmed, review process execution history for commands issued during the tunneling window.",
+        "automated": false
+      },
+      {
+        "order": 4,
+        "action": "Check for Spread",
+        "description": "Run the same DNS pattern checks across all hosts in the same network segment.\nCheck whether any other host has queried the same tunneling domain.\nLook for lateral movement from the compromised host \u2014 authentication attempts, unusual SMB, new scheduled tasks.",
+        "automated": false
+      },
+      {
+        "order": 5,
+        "action": "Classify the Incident",
+        "description": "Call it confirmed DNS tunneling when at least two of the following criteria are met. Document which criteria triggered the classification.",
+        "automated": false
+      }
+    ],
+    "containment_steps": [],
+    "remediation_steps": [],
+    "prevention_controls": [
+      {
+        "control": "DNS Security Platform (Umbrella / Infoblox)",
+        "type": "Detective",
+        "priority": "Critical",
+        "description": "Entropy analysis, NRD detection, category blocking at DNS level. Nothing else catches tunneling as reliably."
+      },
+      {
+        "control": "Block Direct External DNS (port 53)",
+        "type": "Preventive",
+        "priority": "Critical",
+        "description": "Endpoints to internal resolvers only. Forces all DNS through monitoring."
+      },
+      {
+        "control": "Full DNS Query Logging \u2192 SIEM",
+        "type": "Detective",
+        "priority": "Critical",
+        "description": "Without this, you cannot detect or investigate tunneling. Non-negotiable."
+      },
+      {
+        "control": "DoH / DoT Policy Enforcement",
+        "type": "Preventive",
+        "priority": "High",
+        "description": "Block or inspect encrypted DNS to non-approved resolvers. Without this, encrypted DNS is a blind spot."
+      },
+      {
+        "control": "DNS Response Policy Zones (RPZ)",
+        "type": "Preventive",
+        "priority": "High",
+        "description": "Sinkhole malicious domains at DNS layer without per-domain firewall changes."
+      },
+      {
+        "control": "Newly Registered Domain Block (< 30 days)",
+        "type": "Preventive",
+        "priority": "High",
+        "description": "Attackers register fresh domains to avoid reputation blocks."
+      },
+      {
+        "control": "Entropy-Based SIEM Rules (Shannon > 3.8)",
+        "type": "Detective",
+        "priority": "High",
+        "description": "Catches tunneling that volume-based rules miss."
+      },
+      {
+        "control": "EDR on All Endpoints",
+        "type": "Detective",
+        "priority": "Medium",
+        "description": "Process-level DNS visibility \u2014 need to know which process is calling DNS, not just that volume is elevated."
+      },
+      {
+        "control": "Egress Filtering",
+        "type": "Preventive",
+        "priority": "Medium",
+        "description": "Restrict outbound connections to what endpoints legitimately need. No reason for an endpoint to reach external DNS directly."
+      },
+      {
+        "control": "User Awareness Training",
+        "type": "Preventive",
+        "priority": "Medium",
+        "description": "Phishing and social engineering are common tunneling malware delivery vectors. Reduces the attack surface."
+      },
+      {
+        "control": "Alert raised & ticket opened",
+        "type": "Pending",
+        "priority": "",
+        "description": ""
+      },
+      {
+        "control": "Initial triage completed",
+        "type": "Pending",
+        "priority": "",
+        "description": ""
+      },
+      {
+        "control": "Severity assigned",
+        "type": "Pending",
+        "priority": "",
+        "description": ""
+      },
+      {
+        "control": "Tunneling confirmed or ruled out",
+        "type": "Pending",
+        "priority": "",
+        "description": ""
+      },
+      {
+        "control": "Escalation completed (if required)",
+        "type": "Pending",
+        "priority": "",
+        "description": ""
+      },
+      {
+        "control": "Containment actions taken",
+        "type": "Pending",
+        "priority": "",
+        "description": ""
+      },
+      {
+        "control": "Host(s) isolated",
+        "type": "Pending",
+        "priority": "",
+        "description": ""
+      },
+      {
+        "control": "Investigation completed",
+        "type": "Pending",
+        "priority": "",
+        "description": ""
+      },
+      {
+        "control": "Exfil scope determined",
+        "type": "Pending",
+        "priority": "",
+        "description": ""
+      },
+      {
+        "control": "Lateral spread checked",
+        "type": "Pending",
+        "priority": "",
+        "description": ""
+      },
+      {
+        "control": "Remediation completed",
+        "type": "Pending",
+        "priority": "",
+        "description": ""
+      },
+      {
+        "control": "Controls updated",
+        "type": "Pending",
+        "priority": "",
+        "description": ""
+      },
+      {
+        "control": "Regulatory notification (if applicable)",
+        "type": "Pending",
+        "priority": "",
+        "description": ""
+      },
+      {
+        "control": "Post-incident review done",
+        "type": "Pending",
+        "priority": "",
+        "description": ""
+      },
+      {
+        "control": "Ticket closed",
+        "type": "Pending",
+        "priority": "",
+        "description": ""
+      },
+      {
+        "control": "GDPR",
+        "type": "\u2610 Yes  \u2610 No",
+        "priority": "72 hrs to authority if personal data involved",
+        "description": ""
+      },
+      {
+        "control": "PCI-DSS",
+        "type": "\u2610 Yes  \u2610 No",
+        "priority": "Notify payment brands immediately on confirmation",
+        "description": ""
+      },
+      {
+        "control": "HIPAA",
+        "type": "\u2610 Yes  \u2610 No",
+        "priority": "60 days to HHS OCR if health data involved",
+        "description": ""
+      },
+      {
+        "control": "Internal Policy",
+        "type": "\u2610 Yes  \u2610 No",
+        "priority": "Compliance team within 24 hrs of confirmation",
+        "description": ""
+      },
+      {
+        "control": "",
+        "type": "",
+        "priority": "",
+        "description": ""
+      },
+      {
+        "control": "",
+        "type": "",
+        "priority": "",
+        "description": ""
+      },
+      {
+        "control": "",
+        "type": "",
+        "priority": "",
+        "description": ""
+      },
+      {
+        "control": "",
+        "type": "",
+        "priority": "",
+        "description": ""
+      },
+      {
+        "control": "",
+        "type": "",
+        "priority": "",
+        "description": ""
+      },
+      {
+        "control": "",
+        "type": "",
+        "priority": "",
+        "description": ""
+      },
+      {
+        "control": "",
+        "type": "",
+        "priority": "",
+        "description": ""
+      },
+      {
+        "control": "",
+        "type": "",
+        "priority": "",
+        "description": ""
+      },
+      {
+        "control": "Tunneling Domain",
+        "type": "",
+        "priority": "\u2610 Yes  \u2610 No",
+        "description": "\u2610 Yes  \u2610 No"
+      },
+      {
+        "control": "Resolved IP",
+        "type": "",
+        "priority": "\u2610 Yes  \u2610 No",
+        "description": "\u2610 Yes  \u2610 No"
+      },
+      {
+        "control": "Affected Host IP",
+        "type": "",
+        "priority": "\u2610 Yes  \u2610 No",
+        "description": "\u2610 Yes  \u2610 No"
+      },
+      {
+        "control": "Malware Hash",
+        "type": "",
+        "priority": "\u2610 Yes  \u2610 No",
+        "description": "\u2610 Yes  \u2610 No"
+      },
+      {
+        "control": "Process Name",
+        "type": "",
+        "priority": "\u2610 Yes  \u2610 No",
+        "description": "\u2610 Yes  \u2610 No"
+      },
+      {
+        "control": "File Path",
+        "type": "",
+        "priority": "\u2610 Yes  \u2610 No",
+        "description": "\u2610 Yes  \u2610 No"
+      }
+    ],
+    "author": "SOC Team",
+    "version": "1.0",
+    "is_active": true,
+    "tags": []
+  },
+  {
+    "name": "Brute Force",
+    "id": "IR-PB-010",
+    "description": "Whether source IPs are known credential stuffing infrastructure, Tor nodes, or bulletproof hosting.",
+    "severity": "CRITICAL",
+    "category": "Other",
+    "source": "Internal",
+    "mitre_techniques": [
+      "attack.mitre.org/techniques/T1110/004"
+    ],
+    "investigation_steps": [
+      {
+        "order": 1,
+        "action": "Check for successful logins",
+        "description": "Pull authentication logs for every targeted account. Look for any successful login during or after the attack window.\nFor each success \u2014 note the source IP, timestamp, and what the account did after logging in.\nIf any success is confirmed \u2014 immediately open a Suspicious Login incident (IR-PB-001) and run both playbooks in parallel.",
+        "automated": false
+      },
+      {
+        "order": 2,
+        "action": "Classify the attack",
+        "description": "Is this targeting one account or many? High volume on one account is dictionary/brute force. Low volume across many accounts is password spray.\nCheck the usernames being tested \u2014 are they all valid? Are they guessed formats? This indicates whether the attacker has a valid user list.",
+        "automated": false
+      }
+    ],
+    "containment_steps": [
+      {
+        "order": 1,
+        "action": "Assess exposure",
+        "description": "For each account that was heavily targeted \u2014 check its password policy compliance and when it was last changed.\nIdentify whether any targeted accounts have admin or privileged rights. These are highest priority.\nCheck whether the targeted service exposes any data if authentication succeeds \u2014 VPN access, email, internal tools.\n6.  Containment Actions\nImmediate actions\nBlock the attacking IP(s) at the firewall and rate-limit at the WAF. For distributed attacks \u2014 focus on the login endpoint rather than individual IPs.\nEnable CAPTCHA or MFA challenge on the targeted login endpoint if not already present.\nTemporarily increase lockout sensitivity \u2014 lower the failure threshold \u2014 if password spray is detected at scale.\nFor RDP or SSH brute force \u2014 restrict access to known IP ranges or require VPN. Exposed RDP on port 3389 should not be public-facing.\nIf any accounts were successfully compromised \u2014 disable them immediately and notify the account owners.\nForce a password reset on every account that was heavily targeted, regardless of whether a success was confirmed.\nDocument the attack volume, which accounts were targeted, whether any logins succeeded, and what containment actions were taken. If a success was confirmed, cross-reference this with the Suspicious Login incident record.\nInvestigation log\nIOCs confirmed \u2014 push to TI platform\nRoot cause\nWhich service was exposed, why was it reachable, was lockout policy in place, was MFA enabled?\nLessons learned\nHow long before detection? Would MFA have prevented this entirely? What's changing?",
+        "automated": false
+      }
+    ],
+    "remediation_steps": [],
+    "prevention_controls": [],
+    "author": "SOC Team",
+    "version": "1.0  |  2025",
+    "is_active": true,
+    "tags": []
+  },
+  {
+    "name": "Command Injection",
+    "id": "IR-PB-003",
+    "description": "Whether the source IP is a known scanner, exploit framework, or C2 node.",
+    "severity": "CRITICAL",
+    "category": "Other",
+    "source": "Internal",
+    "mitre_techniques": [
+      "attack.mitre.org/techniques/T1505/003"
+    ],
+    "investigation_steps": [],
+    "containment_steps": [
+      {
+        "order": 1,
+        "action": "Confirm execution occurred",
+        "description": "Pull the raw HTTP request from app or WAF logs. Get the exact payload \u2014 what was injected into which parameter.\nCheck server-side process logs for the corresponding time window. Did the web server spawn any child processes?\nPull EDR telemetry for the affected server \u2014 look for unexpected processes created by the web server user.\nDecode any encoded payloads \u2014 URL encoding, base64. Understand exactly what the attacker sent.\nRun the source IP through threat intel. Known scanner? Known exploit framework? First-time hit?",
+        "automated": false
+      },
+      {
+        "order": 2,
+        "action": "Scope what happened",
+        "description": "If execution is confirmed \u2014 what commands ran? Reconstruct from process logs and command history.\nCheck for new files in the web root, /tmp, or any world-writable path. Calculate hashes on anything suspicious.\nCheck for outbound connections from the server during the incident window. Reverse shell? Data transfer?\nLook for persistence \u2014 new cron jobs, scheduled tasks, startup scripts, or new user accounts created by the server process.\nCheck what data the server process had access to. Did the attacker touch database configs, credential files, env files?",
+        "automated": true
+      },
+      {
+        "order": 3,
+        "action": "Confirm web shell presence",
+        "description": "Search the entire web root for recently created or modified files. Any .php, .aspx, .jsp file you can't account for is a web shell until proven otherwise.\nOpen suspicious files. Web shells are usually short \u2014 a single line that eval()'s or exec()'s a parameter. If it looks like obfuscated code, it is.\nCheck server access logs for requests to those files from external IPs.\nCall it confirmed exploitation when\nWeb server spawned a shell process \u2014 bash, cmd, powershell.\nUnexpected file written to web root by the web server user.\nOutbound connection from web server to external IP.\nRecon commands found in process history \u2014 whoami, id, ifconfig.\nWeb shell file identified and confirmed.\n6.  Containment Actions\nIf the web shell is live or execution is confirmed \u2014 isolate the server now. Don't patch the application first. Stop the bleeding, then fix the hole.\nImmediate \u2014 P1 / P2\nIsolate the affected server from the network. Take it off public-facing load balancers. Network-isolate via EDR or switch config \u2014 don't shut it down.\nBlock the attacker's source IP at the WAF and firewall. Also block the resolved IP of any C2 domain the server connected to.\nIf a web shell was found \u2014 do not delete it yet. Hash it, preserve it as evidence, then take it offline.\nKill any active reverse shell processes on the server.\nIf the application is still needed \u2014 take the specific vulnerable endpoint or parameter offline while the server is being remediated.\nNotify the application owner and escalate per the matrix below.",
+        "automated": false
+      }
+    ],
+    "remediation_steps": [],
+    "prevention_controls": [],
+    "author": "SOC Team",
+    "version": "1.0  |  2025",
+    "is_active": true,
+    "tags": []
+  },
+  {
+    "name": "Data Exfiltration",
+    "id": "IR-PB-015",
+    "description": "IR-PB-014 \u2014 Internal Case Management",
+    "severity": "CRITICAL",
+    "category": "Other",
+    "source": "Internal",
+    "mitre_techniques": [
+      "attack.mitre.org/techniques/T1567"
+    ],
+    "investigation_steps": [
+      {
+        "order": 1,
+        "action": "Confirm and quantify the transfer",
+        "description": "Pull proxy, DLP, and network logs to confirm the transfer occurred. Get the exact volume, destination, and timeframe.\nIdentify the source host and user account. Is this an external attacker using malware, an insider, or an accidental transfer?\nDetermine the exfiltration channel \u2014 email, cloud upload, DNS, C2, USB, or other.\nCheck the destination. Is it a known attacker IP, a personal cloud account, a competitor domain, or a legitimate cloud service?",
+        "automated": false
+      },
+      {
+        "order": 2,
+        "action": "Identify what data was taken",
+        "description": "Identify the files or records transferred. What classification were they \u2014 PII, financial, health, IP, credentials?\nIf specific files are unknown \u2014 check what data the source host and user had access to. Worst-case scoping is necessary for regulatory decisions.\nDetermine how many individuals' data may be affected. This drives regulatory notification obligations.\nCheck whether this is part of a broader compromise \u2014 lateral movement, credential theft, ransomware prep.",
+        "automated": false
+      },
+      {
+        "order": 3,
+        "action": "Determine the exfiltration window",
+        "description": "When did exfiltration start \u2014 not when the alert fired, but when the first transfer actually occurred?\nCheck for scheduled batch transfers \u2014 the alert may represent the end of a long-running operation.\nPreserve all log evidence with timestamps. Chain of custody matters here.\nConfirmed exfiltration when any of these are true\nDLP confirms sensitive data in an outbound transfer.\nProxy logs confirm file upload to an external or cloud destination.\nNetwork logs confirm large transfer volume to an unknown external destination.\nUSB copy event with file transfer to removable media confirmed.\nDNS tunneling confirmed with data encoding \u2014 see IR-PB-002.",
+        "automated": false
+      }
+    ],
+    "containment_steps": [],
+    "remediation_steps": [],
+    "prevention_controls": [],
+    "author": "SOC Team",
+    "version": "1.0  |  2025",
+    "is_active": true,
+    "tags": []
+  },
+  {
+    "name": "DDoS",
+    "id": "IR-PB-007",
+    "description": "",
+    "severity": "CRITICAL",
+    "category": "Other",
+    "source": "Internal",
+    "mitre_techniques": [
+      "attack.mitre.org/techniques/T1499"
+    ],
+    "investigation_steps": [
+      {
+        "order": 1,
+        "action": "Confirm and classify",
+        "description": "Confirm this is a DDoS and not a legitimate traffic spike, misconfigured application, or hardware failure causing the symptoms.\nClassify the attack type \u2014 volumetric, protocol, or application layer. The mitigation approach is different for each.\nGet current traffic volume from your network monitoring. Compare against the last 7-day baseline.\nCheck whether the attack is coming from a single source, distributed botnet, or amplification infrastructure.",
+        "automated": false
+      },
+      {
+        "order": 2,
+        "action": "Assess impact",
+        "description": "Which services are fully down versus degraded? Prioritise based on business criticality.\nCheck whether internal systems are also affected or only external-facing ones.\nLook at authentication and application logs for any concurrent intrusion activity \u2014 DDoS is sometimes a smokescreen.",
+        "automated": false
+      },
+      {
+        "order": 3,
+        "action": "Engage upstream",
+        "description": "Contact the ISP emergency line. Share the attack characteristics \u2014 protocol, source IPs, target IP, volume. Ask about upstream scrubbing or null-routing options.\nIf a CDN or DDoS mitigation service is available \u2014 activate it. Services like Cloudflare, Akamai, or AWS Shield can absorb large attacks upstream.\nIf the attack exceeds upstream capacity \u2014 null-routing the targeted IP may be the only immediate option. That takes the service offline but stops the traffic flood reaching your infrastructure.",
+        "automated": false
+      }
+    ],
+    "containment_steps": [],
+    "remediation_steps": [],
+    "prevention_controls": [],
+    "author": "SOC Team",
+    "version": "1.0  |  2025",
+    "is_active": true,
+    "tags": []
+  },
+  {
+    "name": "Insider Threat",
+    "id": "IR-PB-014",
+    "description": "cisa.gov/sites/default/files/publications/Insider_Threat_Mitigation_Guide_Final.pdf",
+    "severity": "CRITICAL",
+    "category": "Other",
+    "source": "Internal",
+    "mitre_techniques": [
+      "attack.mitre.org/techniques/T1048"
+    ],
+    "investigation_steps": [
+      {
+        "order": 1,
+        "action": "Brief HR and Legal first",
+        "description": "Before accessing logs, interviewing anyone, or taking any action on the account \u2014 notify HR and Legal and get their sign-off on the investigation approach.\nConfirm whether this is a formal HR investigation or a security investigation. They have different legal requirements for evidence handling.\nAgree on whether the subject will be notified. In most cases \u2014 not yet.",
+        "automated": false
+      },
+      {
+        "order": 2,
+        "action": "Gather evidence silently",
+        "description": "Pull access logs, DLP alerts, email logs, and endpoint activity for the subject for the past 30-90 days. Do this quietly \u2014 do not generate activity that tips off the subject.\nIdentify what data was accessed or exfiltrated. Classify it \u2014 what type of data, how much, and what is the business and regulatory impact?\nEstablish a timeline \u2014 when did the suspicious activity start? Does it correlate with a resignation notice, a performance review, a disciplinary action?\nCheck whether data left the environment \u2014 email, USB, cloud sync, print. Each channel leaves different evidence.",
+        "automated": false
+      },
+      {
+        "order": 3,
+        "action": "Assess and classify",
+        "description": "Determine whether this is malicious, negligent, or potentially a compromised account.\nFor compromised accounts \u2014 consider whether the employee is a victim. Don't treat them as a suspect until you've ruled out external compromise.\nDocument all findings with chain-of-custody procedures. Evidence may be used in employment proceedings or legal action.\nConfirmed insider threat when any of these are true\nData confirmed exfiltrated via personal channel or removable media.\nSystem sabotage or deliberate data destruction confirmed.\nAccess confirmed to systems or data outside role with no business justification.\nDLP policy violation with sensitive data involved.",
+        "automated": false
+      }
+    ],
+    "containment_steps": [],
+    "remediation_steps": [],
+    "prevention_controls": [],
+    "author": "SOC Team",
+    "version": "1.0  |  2025",
+    "is_active": true,
+    "tags": []
+  },
+  {
+    "name": "Malware",
+    "id": "IR-PB-006",
+    "description": "File hash, C2 domain, and IP lookups. VirusTotal, MalwareBazaar, your internal TI platform. Confirms malware family and known behaviours.",
+    "severity": "CRITICAL",
+    "category": "Other",
+    "source": "Internal",
+    "mitre_techniques": [
+      "attack.mitre.org/techniques/T1490"
+    ],
+    "investigation_steps": [
+      {
+        "order": 1,
+        "action": "Triage the infection",
+        "description": "Pull EDR telemetry for the affected host. Build the process tree from the first suspicious event \u2014 what ran, what it spawned, what it touched.\nGet the file hash of the malware sample. Run it through VirusTotal and MalwareBazaar immediately. If it's a known family, you know what to expect.\nCheck the delivery vector \u2014 is there a phishing email in the user's inbox around the infection time? A suspicious download? A USB device?\nConfirm whether the malware is still actively running or whether it was quarantined by AV.",
+        "automated": false
+      },
+      {
+        "order": 2,
+        "action": "Check for spread",
+        "description": "Check for lateral movement from the infected host \u2014 SMB connections, RDP sessions, remote process execution to other machines.\nSearch EDR for the same malware hash or process name across all other managed endpoints.\nCheck network logs for C2 beaconing from any other hosts to the same external IP or domain.\nFor ransomware \u2014 check file servers and shared drives for signs of encryption. This is urgent.",
+        "automated": false
+      },
+      {
+        "order": 3,
+        "action": "Understand what it did",
+        "description": "Review the full process tree \u2014 what files were created, what registry keys were modified, what network connections were made.\nCheck for persistence mechanisms \u2014 registry run keys, scheduled tasks, new services, startup folder entries.\nLook for credential theft activity \u2014 LSASS memory access, SAM hive access, browser credential store queries.\nDetermine data impact \u2014 what files were accessed, encrypted, or exfiltrated during the infection window.\nConfirmed malware when any of these are true\nAV or EDR confirms a malicious binary with a known detection name.\nFile hash matches a known malicious sample in threat intelligence.\nProcess tree shows behaviour consistent with malware \u2014 shell spawning, injection, encoding.\nC2 connection to a known malicious domain or IP confirmed.\nPersistence mechanism installed without a corresponding authorised change.\nFiles encrypted or renamed with an unknown extension.",
+        "automated": false
+      }
+    ],
+    "containment_steps": [],
+    "remediation_steps": [],
+    "prevention_controls": [],
+    "author": "SOC Team",
+    "version": "1.0  |  2025",
+    "is_active": true,
+    "tags": []
+  },
+  {
+    "name": "Phishing",
+    "id": "IR-PB-005",
+    "description": "Whether the phishing domain, URL, or attachment hash is in a known campaign feed. Check VirusTotal, URLscan.io, and your internal TI platform.",
+    "severity": "CRITICAL",
+    "category": "Other",
+    "source": "Internal",
+    "mitre_techniques": [
+      "attack.mitre.org/techniques/T1539"
+    ],
+    "investigation_steps": [
+      {
+        "order": 1,
+        "action": "Understand the email",
+        "description": "Pull the full email headers. Verify the actual sending domain, SPF/DKIM/DMARC results, and originating IP.\nExtract and analyse the URL or attachment in an isolated sandbox \u2014 URLscan.io, Any.run, or your internal sandbox. Do not open on a production machine.\nSearch all mailboxes for the same sender, subject, and any similar domains. This email almost certainly went to more than one person.\nCheck the email gateway quarantine for related emails that were blocked \u2014 they give you the full campaign picture.\nRun the phishing domain, sender IP, and attachment hash through threat intelligence.",
+        "automated": false
+      },
+      {
+        "order": 2,
+        "action": "Find out who clicked",
+        "description": "Pull proxy logs for hits on the phishing URL or domain from the time of delivery onwards.\nCheck whether any credentials were submitted \u2014 look for POST requests to the phishing domain in proxy or DLP logs.\nFor each user who clicked \u2014 pull EDR telemetry for their machine during the click window. Did anything execute?\nContact every confirmed clicker through a verified channel \u2014 phone or in-person, not email. Ask what they saw and what they did.",
+        "automated": false
+      },
+      {
+        "order": 3,
+        "action": "Assess the damage",
+        "description": "If credentials were submitted \u2014 treat as a confirmed account compromise. Run the Suspicious Login playbook in parallel.\nIf a file was opened \u2014 check EDR for macro execution, child processes, network connections, and file system changes.\nCheck the affected user's mailbox for new forwarding rules, inbox filters, or sent items they didn't write.\nDetermine how many users were hit and whether any are in privileged or sensitive roles. That affects both severity and regulatory obligations.\nConfirmed phishing when any of these are true\nUser confirms they clicked the link or opened the attachment.\nProxy logs show a visit to the phishing page from a corporate device.\nCredential submission confirmed in proxy or DLP logs.\nEDR shows Office app spawning a shell or unexpected process post-click.\nThreat intel confirms the domain or attachment hash as malicious.",
+        "automated": false
+      }
+    ],
+    "containment_steps": [],
+    "remediation_steps": [],
+    "prevention_controls": [],
+    "author": "SOC Team",
+    "version": "1.0  |  2025",
+    "is_active": true,
+    "tags": []
+  },
+  {
+    "name": "Port Scan",
+    "id": "IR-PB-011",
+    "description": "Whether the scanning IP is a known scanner service, attacker infrastructure, or previously flagged source.",
+    "severity": "CRITICAL",
+    "category": "Other",
+    "source": "Internal",
+    "mitre_techniques": [
+      "attack.mitre.org/techniques/T1046"
+    ],
+    "investigation_steps": [
+      {
+        "order": 1,
+        "action": "Profile the source",
+        "description": "Is the source IP internal or external? Internal scanning is higher priority.\nRun the source IP through WHOIS and threat intelligence. Is it a known scanner service, a hosting provider, a Tor node, or an unknown residential IP?\nCheck prior activity from this IP \u2014 any previous alerts, connections, or authentication attempts in the last 30 days.\nIf internal \u2014 identify the host. Who owns it? Is it a known security scanning tool or an unexpected machine?",
+        "automated": false
+      },
+      {
+        "order": 2,
+        "action": "Determine what they found",
+        "description": "Pull firewall logs for the scan window. Which ports responded with SYN-ACK? Those are confirmed open services the attacker now knows about.\nMap open ports to running services. Are any of them unpatched, misconfigured, or should not be internet-facing?\nIf a version scan followed \u2014 note what service versions were exposed. This tells you what exploits the attacker might target next.",
+        "automated": false
+      },
+      {
+        "order": 3,
+        "action": "Check what happened after",
+        "description": "Did the same source IP attempt to connect to any of the open ports discovered? Check firewall and application logs.\nWere there any authentication attempts, exploit traffic, or new connections from this IP following the scan?\nIf yes \u2014 escalate severity and open a new incident for the follow-on activity.\nEscalate when\nInternal host is the scanner \u2014 check for compromise.\nScan was followed by connection attempts to open ports.\nSensitive ports (RDP, SSH, DB ports) were found open and the source is unknown.\nSource IP matches known attacker or exploit framework infrastructure.",
+        "automated": false
+      }
+    ],
+    "containment_steps": [],
+    "remediation_steps": [],
+    "prevention_controls": [],
+    "author": "SOC Team",
+    "version": "1.0  |  2025",
+    "is_active": true,
+    "tags": []
+  },
+  {
+    "name": "Privilege Escalation",
+    "id": "IR-PB-012",
+    "description": "",
+    "severity": "CRITICAL",
+    "category": "Other",
+    "source": "Internal",
+    "mitre_techniques": [
+      "attack.mitre.org/techniques/T1134"
+    ],
+    "investigation_steps": [],
+    "containment_steps": [
+      {
+        "order": 1,
+        "action": "Confirm and understand the escalation",
+        "description": "Pull EDR process tree for the affected host around the escalation timestamp. What ran, what spawned what, and what privilege level was reached?\nIdentify the technique \u2014 UAC bypass, kernel exploit, token manipulation, sudo abuse. Knowing the technique tells you the patch or fix needed.\nCheck whether the escalation succeeded or was blocked. An EDR that blocked the attempt is a very different scenario to one where it succeeded.\nCheck what the account was doing before the escalation \u2014 what led to this machine, and was there a compromise event upstream?",
+        "automated": false
+      },
+      {
+        "order": 2,
+        "action": "Assess what happened after",
+        "description": "Was LSASS accessed? If yes \u2014 assume all credentials on the machine are compromised.\nWere any new accounts created or existing accounts added to admin groups?\nWere security tools disabled? Check EDR, AV, and Windows Defender status.\nWas there any lateral movement from the elevated session? Check auth logs for connections to other internal systems.\nWere any files accessed, staged, or encrypted?\nConfirmed privilege escalation when any of these are true\nProcess running as SYSTEM or root with no legitimate explanation.\nKnown escalation technique identified in process tree or EDR alert.\nLSASS accessed by non-system process.\nNew admin account or group membership created without a ticket.\nSecurity tool disabled by a non-admin user.\n6.  Containment Actions\nIsolate the affected host via EDR immediately. Do not shut it down \u2014 preserve memory for forensic analysis.\nRevoke the escalated privileges. Remove the account from any admin groups it was added to.\nIf LSASS was accessed \u2014 rotate every credential on the machine: local admin password, any service account credentials, saved passwords.\nDisable any backdoor accounts created during the escalation window.\nBlock any lateral movement paths \u2014 revoke sessions on other systems the escalated account reached.\nNotify system owners of affected hosts and escalate per the matrix.",
+        "automated": false
+      }
+    ],
+    "remediation_steps": [],
+    "prevention_controls": [],
+    "author": "SOC Team",
+    "version": "1.0  |  2025",
+    "is_active": true,
+    "tags": []
+  },
+  {
+    "name": "Ransomware",
+    "id": "IR-PB-013",
+    "description": "",
+    "severity": "CRITICAL",
+    "category": "Other",
+    "source": "Internal",
+    "mitre_techniques": [
+      "attack.mitre.org/techniques/T1490"
+    ],
+    "investigation_steps": [
+      {
+        "order": 1,
+        "action": "Isolate everything affected",
+        "description": "Network-isolate every confirmed and suspected affected host via EDR simultaneously. If you isolate one at a time, you're racing the spread.\nTake shared file servers offline. An encrypted file server serving hundreds of users needs to be stopped even if it means downtime.\nCheck backup systems immediately. Are they online and intact? Has the ransomware reached them?\nIdentify the patient zero \u2014 which host was encrypted first? Work backwards to find the initial access point.",
+        "automated": false
+      },
+      {
+        "order": 2,
+        "action": "Understand the scope",
+        "description": "How many hosts are encrypted? How many are potentially exposed but not yet confirmed?\nWas data exfiltrated before encryption? Check proxy and DLP logs for large outbound transfers in the 24-48 hours before the encryption event.\nIdentify the ransomware family. Check nomoreransom.org for a free decryptor before considering any payment.\nDetermine when the attacker first entered the environment \u2014 not when the encryption started, but when the initial access occurred.",
+        "automated": false
+      },
+      {
+        "order": 3,
+        "action": "Assess recovery options",
+        "description": "Verify backup integrity. Do the backups predate the initial compromise? A backup from after the attacker was inside may restore compromised systems.\nCheck all backup locations \u2014 cloud, tape, NAS, offsite. Ransomware increasingly targets backup infrastructure.\nConfirm whether the backups were themselves encrypted or are accessible.",
+        "automated": false
+      }
+    ],
+    "containment_steps": [],
+    "remediation_steps": [],
+    "prevention_controls": [],
+    "author": "SOC Team",
+    "version": "1.0  |  2025",
+    "is_active": true,
+    "tags": []
+  },
+  {
+    "name": "SQL Injection",
+    "id": "IR-PB-009",
+    "description": "",
+    "severity": "CRITICAL",
+    "category": "Other",
+    "source": "Internal",
+    "mitre_techniques": [
+      "attack.mitre.org/techniques/T1190"
+    ],
+    "investigation_steps": [
+      {
+        "order": 1,
+        "action": "Confirm exploitation",
+        "description": "Pull the raw application log for the flagging request. Decode any URL encoding and look at exactly what was sent.\nCheck the corresponding database query log for the same timestamp. Did the injected query actually run?\nIf the app returned an error message \u2014 what did it reveal? DB type, table names, column names are all useful to the attacker.\nIf time-based blind injection is suspected \u2014 check whether any requests against the flagging endpoint had unusually long response times.\nRun the source IP through threat intel and check for sqlmap or automated scanner signatures in the user-agent.",
+        "automated": true
+      },
+      {
+        "order": 2,
+        "action": "Determine data exposure",
+        "description": "Review DB query logs for SELECT queries from the application's DB user during the attack window \u2014 what tables were queried?\nCheck for UNION SELECT queries in the DB log \u2014 these indicate successful column enumeration and potential data extraction.\nEstimate data volume \u2014 how many rows were returned in the suspicious queries?\nIdentify the data type \u2014 PII, financial records, credentials, health data. This determines regulatory obligations.\nCheck for xp_cmdshell or OS command execution in MSSQL environments.\nConfirmed SQLi when any of these are true\nDB query log shows injected SQL actually executed.\nApplication returned database error messages with schema information.\nUNION SELECT queries found in DB logs during attack window.\nTime-delayed responses consistent with SLEEP() or WAITFOR execution.\nOutbound connection from DB server to external IP.",
+        "automated": false
+      }
+    ],
+    "containment_steps": [],
+    "remediation_steps": [],
+    "prevention_controls": [],
+    "author": "SOC Team",
+    "version": "1.0  |  2025",
+    "is_active": true,
+    "tags": []
+  },
+  {
+    "name": "Unauthorized Access",
+    "id": "IR-PB-004",
+    "description": "",
+    "severity": "CRITICAL",
+    "category": "Other",
+    "source": "Internal",
+    "mitre_techniques": [
+      "attack.mitre.org/techniques/T1550"
+    ],
+    "investigation_steps": [
+      {
+        "order": 1,
+        "action": "Understand what was accessed",
+        "description": "Pull the access logs for the affected system covering the incident window plus at least 48 hours before.\nIdentify exactly what was accessed \u2014 file names, database tables, admin functions. Not just that access occurred.\nClassify the data type \u2014 personal data, financial records, health information, IP, credentials. This drives regulatory obligations.\nDetermine the access path \u2014 how did they get to the resource? Direct login, lateral movement, misconfigured permission?",
+        "automated": false
+      },
+      {
+        "order": 2,
+        "action": "Assess intent",
+        "description": "If the account owner is a current employee \u2014 talk to them and their manager separately. Keep it factual. Did they access this system? Do they know they shouldn't have?\nIf this looks like an insider threat \u2014 loop in HR and Legal before taking any action that could tip off the individual.\nIf external credentials were used \u2014 run the Suspicious Login playbook in parallel.",
+        "automated": false
+      }
+    ],
+    "containment_steps": [],
+    "remediation_steps": [
+      {
+        "order": 1,
+        "action": "Determine scope",
+        "description": "Did the access result in data being copied, downloaded, or sent externally? Pull DLP logs.\nWas there any lateral movement from the access point to other systems?\nWere any new accounts, credentials, or persistence mechanisms created during the access window?\nHow long did this access go undetected? The dwell time tells you how much to investigate.\nConfirmed unauthorized access when any of these are true\nAccess is confirmed to a system or data outside the user's authorised scope.\nExternal credentials confirmed in use \u2014 no legitimate business reason.\nData confirmed accessed, copied, or transmitted without authorisation.\nLateral movement confirmed from the initial access point.\nPersistence mechanism created \u2014 new account, backdoor, scheduled task.\n7.  Remediation\nRemediation depends heavily on the root cause. External breach, insider, and misconfiguration each need a different fix. Work through the relevant section.\nExternal breach remediation\nReset all credentials involved \u2014 the compromised account, any account it touched, service accounts it could reach.\nPatch the vulnerability or misconfiguration that allowed entry.\nRemove any persistence mechanisms the attacker left \u2014 new accounts, scheduled tasks, backdoors.\nEDR scan on every system the attacker touched. Confirm no malware or web shells were left.\nRotate all secrets the compromised account had visibility into \u2014 API keys, database passwords, cloud credentials.\nMisconfiguration remediation\nFix the permission, ACL, or configuration that allowed the access.\nAudit all similar resources in the environment for the same misconfiguration. Don't fix just the one that was caught.\nImplement a regular configuration review process \u2014 this shouldn't require an incident to find.\nIf personal or sensitive data was exposed \u2014 initiate the data breach response process.\n8.  Prevention Measures\nThe majority of unauthorized access incidents trace back to one of three things: weak access controls, over-permissioned accounts, or missing detection coverage. Address all three.\n9.  Incident Response Status\nUpdate as you go. This is the live record and feeds directly into the final report.\nRegulatory obligations \u2014 if triggered\nClose only when all of these are true\nUnauthorised access path closed \u2014 credential reset, vulnerability patched, or misconfiguration fixed.\nLateral movement fully scoped and all affected systems cleaned.\nData impact confirmed \u2014 what was accessed, what type, whether it left the environment.\nRegulatory notifications sent or documented as not applicable.\nIncident record complete.\nPost-incident review done or formally scheduled.\nRemediation items logged with owners and due dates.\n10.  Analyst Notes\nWrite down decisions, pivots, and findings as you go. If this involves an insider or ends up with regulatory notification, your notes are part of the evidence record.\nInvestigation log\nIOCs confirmed \u2014 push to TI platform before closing\nRoot cause\nWas this external, insider, or misconfiguration? How did the access happen and how long had it been possible?\nLessons learned\nWhat access control, detection rule, or process would have caught this earlier? What's changing as a result?\nOpen remediation items\nReferences",
+        "automated": true
+      }
+    ],
+    "prevention_controls": [],
+    "author": "SOC Team",
+    "version": "1.0  |  2025",
+    "is_active": true,
+    "tags": []
+  },
+  {
+    "name": "XSS",
+    "id": "IR-PB-008",
+    "description": "",
+    "severity": "CRITICAL",
+    "category": "Other",
+    "source": "Internal",
+    "mitre_techniques": [
+      "attack.mitre.org/techniques/T1059/007"
+    ],
+    "investigation_steps": [
+      {
+        "order": 1,
+        "action": "Confirm and classify",
+        "description": "Reproduce the XSS in a non-production environment to confirm it is real and understand exactly what the payload does.\nDetermine the XSS type \u2014 stored, reflected, or DOM. Stored is the most urgent.\nFor stored XSS \u2014 identify the database field, the page that renders it, and the time it was first injected.\nCheck whether the payload can access session cookies. If the cookie is HttpOnly, direct theft is blocked \u2014 but the payload can still perform actions on the user's behalf.",
+        "automated": false
+      },
+      {
+        "order": 2,
+        "action": "Assess victim exposure",
+        "description": "For stored XSS \u2014 pull access logs for the affected page and identify every user who loaded it during the exposure window.\nCheck proxy and SIEM logs for outbound requests from user browsers to any external collection endpoint included in the payload.\nLook for session replay \u2014 any of the identified victims' session tokens appearing from unusual IPs after they visited the page.\nIdentify whether any admin or privileged accounts are among the affected users. Treat as P1 if yes.\nConfirmed exploitation when any of these are true\nStored payload confirmed in database or reflected in server response.\nBrowser beacon to external collection endpoint observed.\nSession token theft followed by account access from a different IP.\nUser reports unexpected behaviour consistent with script execution.\nAdmin account takeover following a visit to the XSS page.",
+        "automated": true
+      }
+    ],
+    "containment_steps": [],
+    "remediation_steps": [],
+    "prevention_controls": [],
+    "author": "SOC Team",
+    "version": "1.0  |  2025",
+    "is_active": true,
+    "tags": []
+  }
+]
