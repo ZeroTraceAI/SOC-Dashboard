@@ -7,5 +7,5 @@ module.exports = {
   SecurityEvent,
   Incident,
   Playbook,
-  Integration
+  Integration,
 };
