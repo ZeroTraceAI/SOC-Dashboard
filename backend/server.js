@@ -10,6 +10,7 @@ const incidentsRouter = require('./routes/incidents');
 const metricsRouter = require('./routes/metrics');
 const playbooksRouter = require('./routes/playbooks');
 const integrationsRouter = require('./routes/integrations');
+const authRouter = require('./routes/auth');
 
 const app = express();
 const server = http.createServer(app);
@@ -49,6 +50,7 @@ app.use('/api/incidents', incidentsRouter);
 app.use('/api/metrics', metricsRouter);
 app.use('/api/playbooks', playbooksRouter);
 app.use('/api/integrations', integrationsRouter);
+app.use('/api/auth', authRouter);
 
 app.use((err, req, res, next) => {
   console.error('Error:', err);

@@ -15,6 +15,8 @@ import SettingsPage from './pages/SettingsPage';
 import CompliancePage from './pages/CompliancePage';
 import AIInsightsPage from './pages/AIInsightsPage';
 import LogExplorerPage from './pages/LogExplorerPage';
+import ProfilePage from './pages/ProfilePage';
+import AccountSettingsPage from './pages/AccountSettingsPage';
 
 function App() {
   return (
@@ -35,6 +37,8 @@ function App() {
           <Route path="/compliance" element={<CompliancePage />} />
           <Route path="/ai-insights" element={<AIInsightsPage />} />
           <Route path="/logs" element={<LogExplorerPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/account-settings" element={<AccountSettingsPage />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
