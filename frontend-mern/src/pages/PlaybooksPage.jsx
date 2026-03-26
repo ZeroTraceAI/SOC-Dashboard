@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Header } from "../components/layout/Header";
 import { Sidebar } from "../components/layout/Sidebar";
 import { BookOpen, Search, Filter, Shield, AlertCircle, Terminal, Play, Info, Eye } from 'lucide-react';
@@ -89,7 +89,7 @@ export default function PlaybooksPage() {
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6">
-              {filteredPlaybooks.map(pb => (
+              {filteredPlaybooks.map((pb) => (
                 <div 
                   key={pb.id} 
                   className="p-6 rounded-2xl border border-white/10 bg-white/[0.02] backdrop-blur-sm shadow-xl hover:bg-emerald-500/[0.02] group hover:border-emerald-500/40 transition-all duration-300 flex flex-col h-full relative overflow-hidden"

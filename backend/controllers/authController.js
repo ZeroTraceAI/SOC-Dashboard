@@ -1,7 +1,7 @@
 const User = require('../models/User');
-const { 
-  sendTokenResponse, 
-  addToBlacklist, 
+const {
+  sendTokenResponse,
+  addToBlacklist,
   verifyRefreshToken,
   signToken,
   signRefreshToken
@@ -40,27 +40,27 @@ const register = asyncHandler(async (req, res, next) => {
 
 const forgotPassword = asyncHandler(async (req, res, next) => {
   const { email } = req.body;
-  
+
   const user = await User.findOne({ email });
-  
+
   if (!user) {
     return res.status(404).json({
       success: false,
       error: 'No user found with that email'
     });
   }
-  
+
   const resetToken = crypto.randomBytes(32).toString('hex');
-  
+
   user.passwordResetToken = crypto.createHash('sha256').update(resetToken).digest('hex');
   user.passwordResetExpires = Date.now() + 30 * 60 * 1000;
-  
+
   await user.save({ validateBeforeSave: false });
-  
+
   const resetUrl = `http://localhost:5173/reset-password/${resetToken}`;
-  
+
   console.log(`Password reset link for ${email}: ${resetUrl}`);
-  
+
   res.status(200).json({
     success: true,
     message: 'Password reset link sent to email'
@@ -70,28 +70,28 @@ const forgotPassword = asyncHandler(async (req, res, next) => {
 const resetPassword = asyncHandler(async (req, res, next) => {
   const { token } = req.params;
   const { password } = req.body;
-  
+
   const hashedToken = crypto.createHash('sha256').update(token).digest('hex');
-  
+
   const user = await User.findOne({
     passwordResetToken: hashedToken,
     passwordResetExpires: { $gt: Date.now() }
   });
-  
+
   if (!user) {
     return res.status(400).json({
       success: false,
       error: 'Invalid or expired reset token'
     });
   }
-  
+
   user.password = password;
   user.passwordResetToken = undefined;
   user.passwordResetExpires = undefined;
   user.passwordChangedAt = Date.now();
-  
+
   await user.save();
-  
+
   res.status(200).json({
     success: true,
     message: 'Password reset successful'
@@ -173,7 +173,7 @@ const refreshToken = asyncHandler(async (req, res, next) => {
 
   try {
     const decoded = await verifyRefreshToken(refreshToken);
-    
+
     const user = await User.findById(decoded.id).select('+refreshToken');
 
     if (!user) {
@@ -197,8 +197,8 @@ const refreshToken = asyncHandler(async (req, res, next) => {
       });
     }
 
-    const newAccessToken = signToken(user._id, user.role);
-    const newRefreshToken = signRefreshToken(user._id);
+    const newAccessToken = signToken({ id: user._id, role: user.role });
+    const newRefreshToken = signRefreshToken({ id: user._id });
 
     user.refreshToken = newRefreshToken;
     user.lastLogin = Date.now();
@@ -256,7 +256,7 @@ const updateProfile = asyncHandler(async (req, res, next) => {
     location: req.body.location
   };
 
-  Object.keys(fieldsToUpdate).forEach(key => 
+  Object.keys(fieldsToUpdate).forEach(key =>
     fieldsToUpdate[key] === undefined && delete fieldsToUpdate[key]
   );
 

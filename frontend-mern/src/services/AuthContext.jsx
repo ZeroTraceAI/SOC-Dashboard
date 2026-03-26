@@ -12,29 +12,42 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     const token = localStorage.getItem('token');
     const userData = localStorage.getItem('user');
-    
+
     if (token && userData) {
-      setUser(JSON.parse(userData));
+      try {
+        setUser(JSON.parse(userData));
+      } catch (error) {
+        console.error('Error parsing user data from localStorage:', error);
+        // Clear corrupted data
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+      }
     }
     setLoading(false);
   }, []);
 
   const login = async (email, password) => {
     try {
-      console.log('Sending login request:', { email, password });
+      // console.log('Sending login request:', { email, password });
       const response = await axios.post(`${API_URL}/auth/login`, { email, password });
-      const { token, user: userData } = response.data;
-      
+      const { token, user, data } = response.data;
+      const userData = user || data?.user;
+
+      if (!token || !userData) {
+        throw new Error('Invalid login response from server');
+      }
+
       localStorage.setItem('token', token);
       localStorage.setItem('user', JSON.stringify(userData));
-      
+
       setUser(userData);
       return { success: true };
+
     } catch (error) {
-      console.error('Login error:', error.response?.data || error.message);
-      return { 
-        success: false, 
-        error: error.response?.data?.error || error.response?.data?.message || 'Login failed' 
+      // console.error('Login error:', error.response?.data || error.message);
+      return {
+        success: false,
+        error: error.response?.data?.error || error.response?.data?.message || 'Login failed'
       };
     }
   };
@@ -43,18 +56,24 @@ export function AuthProvider({ children }) {
     try {
       console.log('Sending register request:', { email, name });
       const response = await axios.post(`${API_URL}/auth/register`, { email, password, name });
-      const { token, user: userData } = response.data;
-      
+      const { token, user, data } = response.data;
+      const userData = user || data?.user;
+
+      if (!token || !userData) {
+        throw new Error('Invalid registration response from server');
+      }
+
       localStorage.setItem('token', token);
       localStorage.setItem('user', JSON.stringify(userData));
-      
+
       setUser(userData);
       return { success: true };
+
     } catch (error) {
       console.error('Registration error:', error.response?.data || error.message);
-      return { 
-        success: false, 
-        error: error.response?.data?.error || error.response?.data?.message || 'Registration failed' 
+      return {
+        success: false,
+        error: error.response?.data?.error || error.response?.data?.message || 'Registration failed'
       };
     }
   };
@@ -80,9 +99,9 @@ export function AuthProvider({ children }) {
       );
       return { success: true };
     } catch (error) {
-      return { 
-        success: false, 
-        error: error.response?.data?.error || 'Password change failed' 
+      return {
+        success: false,
+        error: error.response?.data?.error || 'Password change failed'
       };
     }
   };
@@ -100,9 +119,9 @@ export function AuthProvider({ children }) {
       setUser(userData);
       return { success: true };
     } catch (error) {
-      return { 
-        success: false, 
-        error: error.response?.data?.error || 'Profile update failed' 
+      return {
+        success: false,
+        error: error.response?.data?.error || 'Profile update failed'
       };
     }
   };

@@ -47,7 +47,7 @@ const incidentSchema = new mongoose.Schema({
     notes: String
   }],
   affected_assets: [String],
- Mitigation: String,
+  Mitigation: String,
   remediation: String
 }, {
   timestamps: true,
