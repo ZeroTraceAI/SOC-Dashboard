@@ -1,10 +1,17 @@
+import { useEffect, useState, useCallback } from "react";
 import { Header } from "../components/layout/Header";
 import { Sidebar } from "../components/layout/Sidebar";
 import { AlertFeed } from "../components/dashboard/AlertFeed";
 import { useSocket } from "../hooks/useSocket";
+import { RefreshCw } from "lucide-react";
 
 export default function AlertsPage() {
-  const { events } = useSocket();
+  const { events, loading, error, refreshData } = useSocket();
+  const [filter, setFilter] = useState('all');
+
+  const filteredEvents = filter === 'all' 
+    ? events 
+    : events.filter(e => e.severity === filter);
 
   return (
     <div className="flex h-screen bg-background text-foreground overflow-hidden">
@@ -23,10 +30,36 @@ export default function AlertsPage() {
                 </h1>
                 <p className="text-muted-foreground text-sm mt-1">Real-time security alert management and prioritization.</p>
               </div>
+              <div className="flex items-center gap-3">
+                <select
+                  value={filter}
+                  onChange={(e) => setFilter(e.target.value)}
+                  className="bg-white/5 border border-white/10 rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-primary"
+                >
+                  <option value="all">All Severity</option>
+                  <option value="CRITICAL">Critical</option>
+                  <option value="HIGH">High</option>
+                  <option value="MEDIUM">Medium</option>
+                  <option value="LOW">Low</option>
+                </select>
+                <button 
+                  onClick={refreshData}
+                  className="bg-white/5 hover:bg-white/10 text-white p-2 rounded transition border border-white/10"
+                  title="Refresh"
+                >
+                  <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+                </button>
+              </div>
             </div>
 
+            {error && (
+              <div className="p-4 bg-destructive/10 border border-destructive/20 rounded-lg">
+                <p className="text-sm text-destructive">Error loading alerts: {error}</p>
+              </div>
+            )}
+
             <div className="h-[calc(100vh-250px)]">
-              <AlertFeed events={events} />
+              <AlertFeed events={filteredEvents} loading={loading} />
             </div>
           </div>
         </main>

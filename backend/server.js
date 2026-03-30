@@ -17,6 +17,7 @@ const incidentsRouter = require('./routes/incidents');
 const metricsRouter = require('./routes/metrics');
 const playbooksRouter = require('./routes/playbooks');
 const integrationsRouter = require('./routes/integrations');
+const alertsRouter = require('./routes/alerts');
 
 const app = express();
 const server = http.createServer(app);
@@ -67,6 +68,7 @@ app.use('/api/incidents', incidentsRouter);
 app.use('/api/metrics', metricsRouter);
 app.use('/api/playbooks', playbooksRouter);
 app.use('/api/integrations', integrationsRouter);
+app.use('/api/alerts', alertsRouter);
 
 app.use((req, res) => {
   res.status(404).json({

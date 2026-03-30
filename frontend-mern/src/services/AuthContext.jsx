@@ -1,9 +1,7 @@
 import { createContext, useContext, useState, useEffect } from 'react';
-import axios from 'axios';
+import { authApi } from './api';
 
 const AuthContext = createContext(null);
-
-const API_URL = '/api';
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -18,7 +16,6 @@ export function AuthProvider({ children }) {
         setUser(JSON.parse(userData));
       } catch (error) {
         console.error('Error parsing user data from localStorage:', error);
-        // Clear corrupted data
         localStorage.removeItem('token');
         localStorage.removeItem('user');
       }
@@ -28,8 +25,7 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => {
     try {
-      // console.log('Sending login request:', { email, password });
-      const response = await axios.post(`${API_URL}/auth/login`, { email, password });
+      const response = await authApi.login({ email, password });
       const { token, user, data } = response.data;
       const userData = user || data?.user;
 
@@ -44,7 +40,6 @@ export function AuthProvider({ children }) {
       return { success: true };
 
     } catch (error) {
-      // console.error('Login error:', error.response?.data || error.message);
       return {
         success: false,
         error: error.response?.data?.error || error.response?.data?.message || 'Login failed'
@@ -54,8 +49,7 @@ export function AuthProvider({ children }) {
 
   const signup = async (email, password, name) => {
     try {
-      console.log('Sending register request:', { email, name });
-      const response = await axios.post(`${API_URL}/auth/register`, { email, password, name });
+      const response = await authApi.register({ email, password, name });
       const { token, user, data } = response.data;
       const userData = user || data?.user;
 
@@ -70,7 +64,6 @@ export function AuthProvider({ children }) {
       return { success: true };
 
     } catch (error) {
-      console.error('Registration error:', error.response?.data || error.message);
       return {
         success: false,
         error: error.response?.data?.error || error.response?.data?.message || 'Registration failed'
@@ -80,7 +73,7 @@ export function AuthProvider({ children }) {
 
   const logout = async () => {
     try {
-      await axios.post(`${API_URL}/auth/logout`);
+      await authApi.logout();
     } catch (error) {
       console.log('Logout API error (continuing anyway):', error.message);
     }
@@ -91,12 +84,7 @@ export function AuthProvider({ children }) {
 
   const changePassword = async (currentPassword, newPassword) => {
     try {
-      const token = localStorage.getItem('token');
-      const response = await axios.put(
-        `${API_URL}/auth/update-password`,
-        { currentPassword, newPassword },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+      await authApi.updatePassword({ currentPassword, newPassword });
       return { success: true };
     } catch (error) {
       return {
@@ -108,12 +96,7 @@ export function AuthProvider({ children }) {
 
   const updateProfile = async (profileData) => {
     try {
-      const token = localStorage.getItem('token');
-      const response = await axios.put(
-        `${API_URL}/auth/update-profile`,
-        profileData,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+      const response = await authApi.updateProfile(profileData);
       const userData = response.data.user;
       localStorage.setItem('user', JSON.stringify(userData));
       setUser(userData);

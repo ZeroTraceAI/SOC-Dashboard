@@ -1,8 +1,23 @@
+import { useState } from "react";
 import { Header } from "../components/layout/Header";
 import { Sidebar } from "../components/layout/Sidebar";
-import { Search, History, Filter } from 'lucide-react';
+import { Search, History, Filter, AlertCircle } from 'lucide-react';
 
 export default function HuntingPage() {
+  const [query, setQuery] = useState("SecurityEvent | where TimeGenerated > ago(1h) | where Severity == 'High'");
+  const [isRunning, setIsRunning] = useState(false);
+
+  const handleRunHunt = () => {
+    setIsRunning(true);
+    setTimeout(() => setIsRunning(false), 2000);
+  };
+
+  const savedHunts = [
+    { name: 'Brute Force Attempts', author: 'System' },
+    { name: 'Lateral Movement (Pass-the-Hash)', author: 'Alice' },
+    { name: 'Extiltration over DNS', author: 'Bob' },
+  ];
+
   return (
     <div className="flex h-screen bg-background text-foreground overflow-hidden selection:bg-primary/30 selection:text-primary">
       <Sidebar />
@@ -22,7 +37,8 @@ export default function HuntingPage() {
                     <textarea 
                       className="w-full bg-transparent border-none outline-none resize-none h-24 placeholder-white/20"
                       placeholder="SecurityEvent | where TimeGenerated > ago(1h) | where Severity == 'High'"
-                      defaultValue="SecurityEvent | where TimeGenerated > ago(1h) | where Severity == 'High'"
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
                     />
                   </div>
                 </div>
@@ -30,28 +46,45 @@ export default function HuntingPage() {
                   <button className="bg-white/5 hover:bg-white/10 text-muted-foreground p-2 rounded flex gap-2 items-center text-xs transition border border-white/5">
                     <History className="w-4 h-4" /> Save Query
                   </button>
-                  <button className="bg-gradient-to-r from-orange-600 to-red-600 text-white font-bold py-2 px-6 rounded text-xs transition border border-orange-500/20 hover:scale-105 active:scale-95 shadow-[0_0_15px_rgba(239,68,68,0.5)]">
-                    RUN HUNT
+                  <button 
+                    onClick={handleRunHunt}
+                    disabled={isRunning}
+                    className="bg-gradient-to-r from-orange-600 to-red-600 text-white font-bold py-2 px-6 rounded text-xs transition border border-orange-500/20 hover:scale-105 active:scale-95 shadow-[0_0_15px_rgba(239,68,68,0.5)] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                  >
+                    {isRunning ? (
+                      <>
+                        <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                        RUNNING...
+                      </>
+                    ) : (
+                      <>
+                        <Search className="w-4 h-4" /> RUN HUNT
+                      </>
+                    )}
                   </button>
                 </div>
                 
-                {/* Results Table Placeholders */}
-                <div className="p-4 rounded-xl border border-white/5 bg-black/40 backdrop-blur-sm shadow-xl mt-6 h-64 flex items-center justify-center">
-                  <span className="text-muted-foreground font-mono text-sm opacity-50 flex items-center gap-2">
-                    <Filter className="w-5 h-5"/> Enter query to see results
+                {/* Results Placeholder */}
+                <div className="p-4 rounded-xl border border-white/5 bg-black/40 backdrop-blur-sm shadow-xl mt-6 min-h-[256px] flex flex-col items-center justify-center">
+                  <AlertCircle className="w-12 h-12 text-orange-500/50 mb-4" />
+                  <span className="text-muted-foreground font-mono text-sm flex items-center gap-2">
+                    <Filter className="w-5 h-5"/> Enter and run a query to see results
                   </span>
+                  <p className="text-xs text-muted-foreground/50 mt-2">
+                    This feature requires backend query engine integration
+                  </p>
                 </div>
               </div>
 
               {/* Sidebar for saved hunts */}
               <div className="space-y-4">
                 <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-widest pl-2">Saved Hunts</h3>
-                {[
-                  { name: 'Brute Force Attempts', author: 'System' },
-                  { name: 'Lateral Movement (Pass-the-Hash)', author: 'Alice' },
-                  { name: 'Extiltration over DNS', author: 'Bob' },
-                ].map((hunt, i) => (
-                  <div key={i} className="p-3 bg-white/5 hover:bg-white/10 border border-white/5 rounded-md cursor-pointer transition-colors group">
+                {savedHunts.map((hunt, i) => (
+                  <div 
+                    key={i} 
+                    className="p-3 bg-white/5 hover:bg-white/10 border border-white/5 rounded-md cursor-pointer transition-colors group"
+                    onClick={() => setQuery(`SecurityEvent | where ${hunt.name}`)}
+                  >
                     <h4 className="text-sm text-white font-medium group-hover:text-orange-400 font-mono tracking-wide">{hunt.name}</h4>
                     <p className="text-[10px] text-muted-foreground mt-1">By {hunt.author}</p>
                   </div>

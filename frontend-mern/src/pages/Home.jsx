@@ -1,12 +1,34 @@
+import { useState, useCallback } from "react";
 import { Header } from "../components/layout/Header";
 import { Sidebar } from "../components/layout/Sidebar";
 import { KPICards } from "../components/dashboard/KPICards";
 import { Charts } from "../components/dashboard/Charts";
 import { AlertFeed } from "../components/dashboard/AlertFeed";
 import { useSocket } from "../hooks/useSocket";
+import { useSplunkAlertPolling } from "../hooks/useSplunkAlertPolling";
+import { AlertToast } from "../components/alerts/AlertToast";
+import { PlaybookDrawer } from "../components/playbooks/PlaybookDrawer";
 
 export default function Home() {
-  const { events, metrics, isConnected } = useSocket();
+  const { events, metrics, isConnected, loading, error, refreshData } = useSocket();
+  const [drawerAlert, setDrawerAlert] = useState(null);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+
+  const { newAlert, clearNewAlert } = useSplunkAlertPolling(true);
+
+  const handleViewPlaybook = useCallback((alert) => {
+    setDrawerAlert(alert);
+    setIsDrawerOpen(true);
+  }, []);
+
+  const handleCloseDrawer = useCallback(() => {
+    setIsDrawerOpen(false);
+    setDrawerAlert(null);
+  }, []);
+
+  const handlePlaybookAction = useCallback((action, alert) => {
+    console.log(`Action ${action} triggered for alert:`, alert.id);
+  }, []);
 
   return (
     <div className="flex h-screen bg-background text-foreground overflow-hidden selection:bg-primary/30 selection:text-primary">
@@ -40,7 +62,19 @@ export default function Home() {
               </div>
             </div>
 
-            <KPICards metrics={metrics} />
+            {error && (
+              <div className="p-4 bg-destructive/10 border border-destructive/20 rounded-lg">
+                <p className="text-sm text-destructive">Error loading data: {error}</p>
+                <button 
+                  onClick={refreshData}
+                  className="mt-2 text-xs text-primary hover:underline"
+                >
+                  Retry
+                </button>
+              </div>
+            )}
+
+            <KPICards metrics={metrics} loading={loading} />
 
             <Charts />
 
@@ -50,6 +84,20 @@ export default function Home() {
           </div>
         </main>
       </div>
+
+      <AlertToast 
+        alert={newAlert} 
+        isVisible={!!newAlert}
+        onDismiss={clearNewAlert}
+        onViewPlaybook={handleViewPlaybook}
+      />
+
+      <PlaybookDrawer
+        isOpen={isDrawerOpen}
+        onClose={handleCloseDrawer}
+        alert={drawerAlert}
+        onAction={handlePlaybookAction}
+      />
     </div>
   );
 }

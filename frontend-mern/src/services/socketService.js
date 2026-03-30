@@ -7,7 +7,7 @@ class SocketService {
     this.isConnected = false;
   }
 
-  connect(url = 'http://localhost:5000') {
+  connect(url = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000') {
     if (this.socket?.connected) return this.socket;
 
     this.socket = io(url, {

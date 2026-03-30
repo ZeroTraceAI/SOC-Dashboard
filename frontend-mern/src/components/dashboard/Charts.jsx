@@ -1,5 +1,7 @@
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Card, CardHeader, CardTitle, CardContent } from "../ui/Card";
+import { metricsApi } from "../../services/api";
 import {
   AreaChart,
   Area,
@@ -16,7 +18,7 @@ import {
   Legend,
 } from "recharts";
 
-const areaData = [
+const defaultAreaData = [
   { time: "18:00", auth: 400, network: 240, endpoint: 240, malware: 120, intrusion: 100 },
   { time: "18:10", auth: 300, network: 139, endpoint: 221, malware: 150, intrusion: 120 },
   { time: "18:20", auth: 200, network: 980, endpoint: 229, malware: 200, intrusion: 150 },
@@ -26,7 +28,7 @@ const areaData = [
   { time: "19:00", auth: 349, network: 430, endpoint: 210, malware: 200, intrusion: 120 },
 ];
 
-const severityData = [
+const defaultSeverityData = [
   { name: "Critical", value: 400, color: "#FF3B30" },
   { name: "High", value: 300, color: "#FF9500" },
   { name: "Medium", value: 300, color: "#FFCC00" },
@@ -34,7 +36,7 @@ const severityData = [
   { name: "Info", value: 100, color: "#00FF41" },
 ];
 
-const categoryData = [
+const defaultCategoryData = [
   { name: "Phishing", count: 45 },
   { name: "Ransomware", count: 12 },
   { name: "DDoS", count: 28 },
@@ -45,7 +47,55 @@ const categoryData = [
   { name: "Zero-Day Exploits", count: 5 },
 ];
 
-export function Charts() {
+export function Charts({ metrics }) {
+  const [chartData, setChartData] = useState({
+    areaData: defaultAreaData,
+    severityData: defaultSeverityData,
+    categoryData: defaultCategoryData
+  });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchChartData = async () => {
+      try {
+        const response = await metricsApi.getDashboard();
+        const data = response.data?.data;
+
+        if (data) {
+          const severityData = data.severityCounts?.map(item => ({
+            name: item._id || 'Unknown',
+            value: item.count || 0,
+            color: item._id === 'CRITICAL' ? '#FF3B30' : 
+                   item._id === 'HIGH' ? '#FF9500' : 
+                   item._id === 'MEDIUM' ? '#FFCC00' : 
+                   item._id === 'LOW' ? '#00D4FF' : '#00FF41'
+          })) || defaultSeverityData;
+
+          const categoryData = data.topAttackTypes?.map(item => ({
+            name: item._id || 'Unknown',
+            count: item.count || 0
+          })) || defaultCategoryData;
+
+          const areaData = defaultAreaData;
+
+          setChartData({
+            areaData,
+            severityData,
+            categoryData
+          });
+        }
+      } catch (error) {
+        console.error('Error fetching chart data:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchChartData();
+  }, []);
+
+  const { areaData, severityData, categoryData } = chartData;
+
   return (
     <div className="flex flex-col gap-6">
       <motion.div

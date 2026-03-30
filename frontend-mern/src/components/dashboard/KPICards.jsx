@@ -53,7 +53,19 @@ function KPICard({ title, value, icon: Icon, trend, color, delay = 0 }) {
   );
 }
 
-export function KPICards({ metrics }) {
+export function KPICards({ metrics, loading = false }) {
+  if (loading) {
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-8 gap-4 mb-6">
+        {[...Array(8)].map((_, i) => (
+          <div key={i} className="bg-card/30 backdrop-blur-sm rounded-lg p-4 animate-pulse">
+            <div className="h-3 w-20 bg-muted rounded mb-3"></div>
+            <div className="h-6 w-16 bg-muted rounded"></div>
+          </div>
+        ))}
+      </div>
+    );
+  }
   const kpis = [
     {
       title: "Total Events Today",
